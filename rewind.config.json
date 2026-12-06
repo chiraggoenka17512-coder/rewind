@@ -1,0 +1,13 @@
+{
+  "policy": {
+    "autoPromoteGhost": false,
+    "maxFileSizeKb": 64,
+    "protectedPatterns": [".env", ".env.*", "*.pem", "*.key", "secrets.*"],
+    "maxRetries": 3,
+    "maxRewindDepth": 10,
+    "onCompensationFailure": "escalate_human",
+    "requireHumanApprovalForIrreversible": false,
+    "maxPaymentCents": 1000000,
+    "leaseTtlMs": 30000
+  }
+}

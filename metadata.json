@@ -1,0 +1,8 @@
+{
+  "name": "Remix Rewind",
+  "description": "Transactional execution runtime and MCP gateway for AI agents with state checkpoints, LIFO rollback, deferred commit barriers, and Ghost Mode rehearsal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

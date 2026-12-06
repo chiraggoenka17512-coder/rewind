@@ -1,0 +1,24 @@
+services:
+  rewind:
+    build: .
+    container_name: rewind-runtime
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - REWIND_MCP_TOKEN=${REWIND_MCP_TOKEN:-}
+      - REWIND_TENANTS=${REWIND_TENANTS:-}
+      - REWIND_MAX_RETRIES=${REWIND_MAX_RETRIES:-3}
+      - REWIND_MAX_DEPTH=${REWIND_MAX_DEPTH:-10}
+      - REWIND_ON_COMPENSATION_FAILURE=${REWIND_ON_COMPENSATION_FAILURE:-escalate_human}
+      - REWIND_REQUIRE_HUMAN_APPROVAL=${REWIND_REQUIRE_HUMAN_APPROVAL:-false}
+    volumes:
+      - rewind_data:/app/rewind-data
+      - rewind_workspace:/app/rewind-workspace
+    restart: unless-stopped
+
+volumes:
+  rewind_data:
+  rewind_workspace:

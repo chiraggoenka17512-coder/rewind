@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/index.ts": {
+      "includeFiles": "{contracts/**,rewind.config.json}",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.ts"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/api/index.ts"
+    },
+    {
+      "source": "/mcp/(.*)",
+      "destination": "/api/index.ts"
+    },
+    {
+      "source": "/((?!api/|mcp(?:/|$)|assets/|src/assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

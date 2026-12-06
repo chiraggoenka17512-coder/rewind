@@ -1,0 +1,6 @@
+{
+  "summary":  "Revised implementation plan for a Linear-identical Rewind UI featuring the 2-part Linear shell (220px left sidebar + locked 100vh workspace), plain-English 40px single-line Activity rows with 380px Summary/Code Diff inspector, ultra-clean Connect setup with collapsible JSON disclosure, and 3-toggle Safety Rules settings list.",
+  "updatedAt":  "2026-11-30T08:54:18.139755994Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

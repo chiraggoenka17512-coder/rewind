@@ -1,0 +1,6 @@
+{
+  "summary": "Implementation plan for Rewind's kinetic 60 FPS HTML5 2D Canvas landing page (Polarity-Flip Glass Shatter hero, scroll-driven falling glass dust & Checkpoint Rail, interactive Live Agent Sandbox with Rewind Scrubber, branching SVG Execution Loop, MCP/SDK + interactive Monitoring Console Peek, and frosted-glass Callback CTA) connected seamlessly to a refactored pure-DOM/SVG Linear-style Monitoring Console and existing Express/SSE/Olostep/Auth backend with Three.js removed across the entire app.",
+  "updatedAt": "2026-12-05T06:23:19.349306982Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rewind.dev/schemas/tool-contract.v1.json",
+  "title": "Rewind Transactional Tool Contract",
+  "description": "Language-agnostic JSON Schema defining a Rewind-compliant transactional tool with declared effect class, idempotency, snapshot, undo/compensation, replay, and step validation capabilities.",
+  "type": "object",
+  "required": ["name", "displayName", "description", "effectClass", "tier", "inputSchema", "capabilities"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,80}$",
+      "description": "Unique MCP tool identifier."
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 100
+    },
+    "description": {
+      "type": "string",
+      "minLength": 5
+    },
+    "effectClass": {
+      "type": "string",
+      "enum": ["reversible", "compensable", "irreversible"],
+      "description": "reversible: exact pre-state restore; compensable: inverse API action (e.g. refund, DELETE); irreversible: held at Commit Point / human approval gate."
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["reversible", "deferred", "ghost"]
+    },
+    "inputSchema": {
+      "type": "object",
+      "required": ["type", "properties"],
+      "properties": {
+        "type": { "const": "object" },
+        "properties": { "type": "object" },
+        "required": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object"
+    },
+    "capabilities": {
+      "type": "object",
+      "required": ["snapshot", "undo", "replay", "validator", "idempotent"],
+      "properties": {
+        "snapshot": { "type": "boolean", "description": "Captures pre-execution state before mutation." },
+        "undo": { "type": "boolean", "description": "Implements exact restore or compensating inverse action." },
+        "replay": { "type": "boolean", "description": "Supports deterministic replay from recorded checkpoint input." },
+        "validator": { "type": "boolean", "description": "Declares an automated post/pre-step validator check." },
+        "idempotent": { "type": "boolean", "description": "Accepts idempotencyKey to prevent duplicate external effects on retry." }
+      }
+    }
+  }
+}
