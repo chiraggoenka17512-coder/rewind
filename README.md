@@ -2,14 +2,9 @@
 
 # ⏪ Rewind
 
-**Git for AI Agents — Time-travel, LIFO rollback, and deterministic replay.**
+**Git for AI Agents — Time-travel, instant undo, and safe replay.**
 
-[![Node.js](https://img.shields.io/badge/Node.js-24.x-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5+-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://vercel.com/)
-
-*Wrap any AI agent in a transactional kernel. Snapshot every step, rehearse in Ghost Mode, hold side effects behind commit barriers, and rewind mistakes in one click.*
+*Give any AI agent a safety net. Preview every action before it happens, pause risky changes for approval, and undo mistakes in one click.*
 
 </div>
 
@@ -17,49 +12,43 @@
 
 ## ⚡ Why Rewind?
 
-AI agents don't just chat—they **mutate files, call external APIs, and trigger side effects**. One bad tool call mid-flight can leave a workspace or database half-broken.
+AI agents don't just answer questions—they **edit files, send requests, and change real systems**. A single mistake halfway through a task can leave your project or data half-broken.
 
-Rewind turns agent execution into an **ACID-style transaction**:
+Rewind makes every agent action **safe and reversible**:
 
 ```mermaid
 flowchart LR
-    A[🤖 Agent Plan] --> B{👻 Ghost Mode}
-    B -->|Dry Run OK| C[📸 Checkpoint]
-    B -->|Unsafe / Error| R[⏪ Instant Abort]
-    C --> D[⚙️ Execute Tool]
-    D --> E{🛡️ Commit Barrier}
-    E -->|Approved| F[✅ Commit Side Effects]
-    E -->|Failed / Rejected| G[🔄 LIFO Rollback]
+    A[🤖 Agent Plan] --> B{👻 Preview Mode}
+    B -->|Looks Good| C[📸 Save Point]
+    B -->|Unsafe / Error| R[⏪ Instant Undo]
+    C --> D[⚙️ Run Step]
+    D --> E{🛡️ Safety Gate}
+    E -->|Approved| F[✅ Apply Changes]
+    E -->|Failed / Rejected| G[🔄 Undo Everything]
     G --> C
 ```
 
 ---
 
-## ✨ Core Capabilities
+## ✨ What Rewind Does
 
-| Feature | What It Does |
+| Feature | How It Helps |
 | :--- | :--- |
-| **📸 State Checkpoints** | Snapshots workspace & runtime state at every step with full diff inspection. |
-| **🔄 LIFO Rollback** | Automatically unwinds completed side effects in reverse order on failure. |
-| **🛡️ Deferred Commit Barriers** | Holds destructive or external actions until the entire plan succeeds or a human approves. |
-| **👻 Ghost Mode Rehearsal** | Dry-runs agent plans in an isolated copy-on-write layer before touching real state. |
-| **🌿 Time-Travel Branching** | Fork execution from any historical checkpoint to test alternative paths safely. |
-| **🔌 MCP Gateway** | Exposes transactional tools over `/mcp` and `/api/*` with multi-tenant Bearer auth. |
+| **📸 Automatic Save Points** | Saves a snapshot before every step so you can see exactly what changed and jump back anytime. |
+| **🔄 One-Click Undo** | If something goes wrong, Rewind automatically undoes every step in reverse order—no manual cleanup. |
+| **🛡️ Safety Gates** | Holds big or irreversible actions (like payments or deletions) until the plan succeeds or you approve them. |
+| **👻 Preview Mode (Ghost Mode)** | Lets the agent practice its entire plan in a safe sandbox first, without touching your real files. |
+| **🌿 What-If Branching** | Try two different approaches from any save point side-by-side, then keep the best one. |
+| **🛡️ Built-In Protection** | Automatically blocks hidden prompt attacks and keeps sensitive files (like `.env` and keys) off-limits. |
 
 ---
 
-## 🏗️ Architecture
+## 🧭 How It Works
 
-```text
-├── api/                 # Vercel serverless entrypoint (api/index.ts)
-├── cli/                 # Rewind CLI & conformance runner (cli/rewind.ts)
-├── contracts/           # JSON schemas for transactional tool contracts
-├── sdk/                 # TypeScript & Python SDKs + framework adapters
-├── server/              # Transactional kernel, CoW workspace, auth, LLM & MCP providers
-├── src/                 # React 19 + Vite + Three.js monitoring & time-travel UI
-├── rewind.config.json   # Runtime policy (retries, depth, lease TTL, approval gates)
-└── vercel.json          # Vercel build & /api + /mcp routing
-```
+1. **Practice First**: The agent tests its plan in Preview Mode so you can see what it wants to do.
+2. **Save at Every Step**: Each action creates a clean save point with a clear before-and-after view.
+3. **Hold Risky Actions**: Anything sensitive waits at a Safety Gate until you say go.
+4. **Rewind Anytime**: Hit undo to roll back a single step—or the entire run—and try a different path.
 
 ---
 
@@ -75,10 +64,10 @@ cp .env.example .env.local
 Add your keys to `.env.local`:
 
 ```env
-GEMINI_API_KEY="your-gemini-key"        # Required for Gemini (@google/genai)
-NVIDIA_API_KEY=""                       # Optional: NVIDIA NIM models
-OLOSTEP_API_KEY=""                      # Optional: Olostep web scraping/search
-REWIND_MCP_TOKEN=""                     # Optional: Bearer token for /mcp & /api/*
+GEMINI_API_KEY="your-gemini-key"        # Required for Gemini
+NVIDIA_API_KEY=""                       # Optional: NVIDIA models
+OLOSTEP_API_KEY=""                      # Optional: Web search & scraping
+REWIND_MCP_TOKEN=""                     # Optional: Access token
 ```
 
 ### 2. Run Locally
@@ -90,17 +79,15 @@ npm run dev
 ### 3. Verify & Build
 
 ```bash
-npm run lint              # TypeScript typecheck
-npm test                  # Unit tests (kernel, auth, providers, routing)
-npm run test:conformance  # SDK & tool contract conformance suite
-npm run build             # Production build -> dist/
+npm run lint
+npm test
+npm run test:conformance
+npm run build
 ```
 
 ---
 
 ## ☁️ Deploy to Vercel
-
-Pre-configured via `vercel.json` (`dist/` static frontend + `api/index.ts` serverless backend):
 
 ```bash
 vercel --prod
