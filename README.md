@@ -12,9 +12,9 @@
 
 ## 🔥 The Problem: Why Rewind Was Built
 
-AI agents are moving from **answering questions** to **taking real actions**: editing codebases, calling external APIs, charging payments, and provisioning cloud resources.
+Currently, AI agents are **bolted onto software that was actually made for humans**—so they are bound to fail.
 
-The problem is that **AI agents don't have a "Ctrl+Z."**
+Human software assumes a person is at the wheel: someone who reads confirmations, notices when something looks off, and can manually fix a mistake. AI agents don't work like that. They move at machine speed, editing codebases, calling external APIs, charging payments, and provisioning cloud resources—and **they don't have a "Ctrl+Z."**
 
 When an agent makes a mistake halfway through a 10-step task—hallucinates a file edit, deletes the wrong config, or triggers an unwanted API call—it leaves your workspace or external systems half-broken. Developers and teams are forced to:
 - Manually untangle partial file edits and broken states
