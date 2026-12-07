@@ -1,105 +1,106 @@
-# Rewind
+<div align="center">
 
-**Transactional execution runtime and MCP gateway for AI agents** — featuring state checkpoints, LIFO rollback, deferred commit barriers, Ghost Mode rehearsal, and time-travel branching.
+# ⏪ Rewind
 
----
+**Git for AI Agents — Time-travel, LIFO rollback, and deterministic replay.**
 
-## Overview
+[![Node.js](https://img.shields.io/badge/Node.js-24.x-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5+-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://vercel.com/)
 
-AI agents operating in real-world environments often execute multi-step workflows that mutate files, call external APIs, or trigger side effects. When an agent makes a mistake mid-flight, recovering cleanly is hard.
+*Wrap any AI agent in a transactional kernel. Snapshot every step, rehearse in Ghost Mode, hold side effects behind commit barriers, and rewind mistakes in one click.*
 
-**Rewind** wraps agent execution in a transactional kernel:
-- **State Checkpoints & Time-Travel**: Snapshot workspace and runtime state at every step, inspect diffs, and rewind to any prior checkpoint.
-- **LIFO Rollback & Compensation**: Automatically unwinds completed side effects in reverse (Last-In, First-Out) order when a step fails or is aborted.
-- **Deferred Commit Barriers**: Hold external or destructive actions behind a commit barrier until the full plan succeeds or human approval is granted.
-- **Ghost Mode Rehearsal**: Dry-run agent plans in an isolated rehearsal layer before committing real changes.
-- **Branching**: Fork execution from any checkpoint to explore alternative paths safely.
-- **MCP Gateway & Multi-Model Support**: Expose transactional tools over `/mcp` and `/api/*` with support for Gemini (`@google/genai`), NVIDIA NIM, and Olostep.
+</div>
 
 ---
 
-## Tech Stack
+## ⚡ Why Rewind?
 
-- **Frontend**: React 19, Vite, Tailwind CSS, Framer Motion, Three.js, Zustand
-- **Backend / Runtime**: Express, TypeScript (`tsx`), Node.js 24.x
-- **Deployment**: Vercel (`api/index.ts` serverless function + `dist/` static build)
+AI agents don't just chat—they **mutate files, call external APIs, and trigger side effects**. One bad tool call mid-flight can leave a workspace or database half-broken.
+
+Rewind turns agent execution into an **ACID-style transaction**:
+
+```mermaid
+flowchart LR
+    A[🤖 Agent Plan] --> B{👻 Ghost Mode}
+    B -->|Dry Run OK| C[📸 Checkpoint]
+    B -->|Unsafe / Error| R[⏪ Instant Abort]
+    C --> D[⚙️ Execute Tool]
+    D --> E{🛡️ Commit Barrier}
+    E -->|Approved| F[✅ Commit Side Effects]
+    E -->|Failed / Rejected| G[🔄 LIFO Rollback]
+    G --> C
+```
 
 ---
 
-## Project Structure
+## ✨ Core Capabilities
+
+| Feature | What It Does |
+| :--- | :--- |
+| **📸 State Checkpoints** | Snapshots workspace & runtime state at every step with full diff inspection. |
+| **🔄 LIFO Rollback** | Automatically unwinds completed side effects in reverse order on failure. |
+| **🛡️ Deferred Commit Barriers** | Holds destructive or external actions until the entire plan succeeds or a human approves. |
+| **👻 Ghost Mode Rehearsal** | Dry-runs agent plans in an isolated copy-on-write layer before touching real state. |
+| **🌿 Time-Travel Branching** | Fork execution from any historical checkpoint to test alternative paths safely. |
+| **🔌 MCP Gateway** | Exposes transactional tools over `/mcp` and `/api/*` with multi-tenant Bearer auth. |
+
+---
+
+## 🏗️ Architecture
 
 ```text
 ├── api/                 # Vercel serverless entrypoint (api/index.ts)
-├── cli/                 # Rewind CLI (cli/rewind.ts)
-├── contracts/           # Runtime & tool contracts
-├── public/              # Static assets
-├── sdk/                 # Rewind SDK
-├── server/              # Transactional kernel, auth, LLM & MCP providers
-├── src/                 # React + Vite frontend
-├── server.ts            # Local Express server
-├── rewind.config.json   # Runtime policy configuration
-├── vercel.json          # Vercel routing & build configuration
-└── package.json
+├── cli/                 # Rewind CLI & conformance runner (cli/rewind.ts)
+├── contracts/           # JSON schemas for transactional tool contracts
+├── sdk/                 # TypeScript & Python SDKs + framework adapters
+├── server/              # Transactional kernel, CoW workspace, auth, LLM & MCP providers
+├── src/                 # React 19 + Vite + Three.js monitoring & time-travel UI
+├── rewind.config.json   # Runtime policy (retries, depth, lease TTL, approval gates)
+└── vercel.json          # Vercel build & /api + /mcp routing
 ```
 
 ---
 
-## Getting Started
+## 🚀 Quick Start
 
-### Prerequisites
-
-- **Node.js** 22+ (24.x recommended)
-- **npm** (or **bun**)
-
-### 1. Install dependencies
+### 1. Install & Configure
 
 ```bash
 npm install
-```
-
-### 2. Configure environment variables
-
-Copy `.env.example` to `.env.local` and fill in your keys:
-
-```bash
 cp .env.example .env.local
 ```
 
-Key variables:
-- `GEMINI_API_KEY` — Required for Gemini API calls
-- `NVIDIA_API_KEY` — Optional, for NVIDIA NIM OpenAI-compatible models
-- `OLOSTEP_API_KEY` — Optional, for Olostep web scraping/search/crawling
-- `REWIND_MCP_TOKEN` / `REWIND_TENANTS` — Optional Bearer token(s) for `/mcp` and `/api/*`
+Add your keys to `.env.local`:
 
-### 3. Run locally
+```env
+GEMINI_API_KEY="your-gemini-key"        # Required for Gemini (@google/genai)
+NVIDIA_API_KEY=""                       # Optional: NVIDIA NIM models
+OLOSTEP_API_KEY=""                      # Optional: Olostep web scraping/search
+REWIND_MCP_TOKEN=""                     # Optional: Bearer token for /mcp & /api/*
+```
+
+### 2. Run Locally
 
 ```bash
 npm run dev
 ```
 
-### 4. Build & Test
+### 3. Verify & Build
 
 ```bash
-# Typecheck
-npm run lint
-
-# Run unit tests
-npm test
-
-# Run conformance suite
-npm run test:conformance
-
-# Production build
-npm run build
+npm run lint              # TypeScript typecheck
+npm test                  # Unit tests (kernel, auth, providers, routing)
+npm run test:conformance  # SDK & tool contract conformance suite
+npm run build             # Production build -> dist/
 ```
 
 ---
 
-## Deploying to Vercel
+## ☁️ Deploy to Vercel
 
-This repository is configured for Vercel out of the box via `vercel.json`:
-- Builds the frontend with `npm run build` into `dist/`
-- Routes `/api/*` and `/mcp/*` to `api/index.ts`
+Pre-configured via `vercel.json` (`dist/` static frontend + `api/index.ts` serverless backend):
 
 ```bash
 vercel --prod
